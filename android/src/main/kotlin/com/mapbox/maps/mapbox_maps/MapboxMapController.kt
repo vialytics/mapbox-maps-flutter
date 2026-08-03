@@ -118,6 +118,7 @@ class MapboxMapController(
   private val animationController: AnimationController
   private val annotationController: AnnotationController
   private val locationComponentController: LocationComponentController
+  private val puckLocationOverrideController: PuckLocationOverrideController
   private val gestureController: GestureController
   private val interactionsController: InteractionsController
   private val logoController: LogoController
@@ -205,6 +206,7 @@ class MapboxMapController(
     animationController = AnimationController(mapboxMap, context)
     annotationController = AnnotationController(mapView, messenger, this.channelSuffix)
     locationComponentController = LocationComponentController(mapView, context)
+    puckLocationOverrideController = PuckLocationOverrideController(mapView, context)
     gestureController = GestureController(mapView, context)
     interactionsController = InteractionsController(mapboxMap, context)
     logoController = LogoController(mapView)
@@ -224,6 +226,7 @@ class MapboxMapController(
     _AnimationManager.setUp(messenger, animationController, this.channelSuffix)
     annotationController.setup()
     _LocationComponentSettingsInterface.setUp(messenger, locationComponentController, this.channelSuffix)
+    puckLocationOverrideController.setup(messenger, this.channelSuffix)
     LogoSettingsInterface.setUp(messenger, logoController, this.channelSuffix)
     GesturesSettingsInterface.setUp(messenger, gestureController, this.channelSuffix)
     AttributionSettingsInterface.setUp(messenger, attributionController, this.channelSuffix)
@@ -298,6 +301,7 @@ class MapboxMapController(
     _AnimationManager.setUp(messenger, null, channelSuffix)
     annotationController.dispose()
     _LocationComponentSettingsInterface.setUp(messenger, null, channelSuffix)
+    puckLocationOverrideController.dispose()
     LogoSettingsInterface.setUp(messenger, null, channelSuffix)
     GesturesSettingsInterface.setUp(messenger, null, channelSuffix)
     CompassSettingsInterface.setUp(messenger, null, channelSuffix)
