@@ -270,6 +270,29 @@ class MapboxMap extends ChangeNotifier {
   late final MapboxHttpService httpService = MapboxHttpService(
       binaryMessenger: _mapboxMapsPlatform.binaryMessenger,
       channelSuffix: _mapboxMapsPlatform.channelSuffix);
+
+  late final PuckLocationOverride _puckLocationOverride = PuckLocationOverride(
+      binaryMessenger: _mapboxMapsPlatform.binaryMessenger,
+      channelSuffix: _mapboxMapsPlatform.channelSuffix);
+
+  /// Installs a custom location provider on this map's location component so
+  /// the built-in puck is driven exclusively by fixes delivered via
+  /// [pushOverrideLocation] instead of the platform location services.
+  ///
+  /// The compass/heading source stays native. Restore the default provider
+  /// with [disableLocationOverride].
+  Future<void> enableLocationOverride() => _puckLocationOverride.enable();
+
+  /// Forwards a single [location] fix to the built-in puck.
+  ///
+  /// Requires [enableLocationOverride] to have been called first, otherwise a
+  /// [PlatformException] is thrown.
+  Future<void> pushOverrideLocation(PuckOverrideLocation location) =>
+      _puckLocationOverride.push(location);
+
+  /// Restores the platform default location provider for the built-in puck.
+  Future<void> disableLocationOverride() => _puckLocationOverride.disable();
+
   @Deprecated('Use [MapboxMap.addInteraction] instead')
   OnMapTapListener? onMapTapListener;
   @Deprecated('Use [MapboxMap.addInteraction] instead')
