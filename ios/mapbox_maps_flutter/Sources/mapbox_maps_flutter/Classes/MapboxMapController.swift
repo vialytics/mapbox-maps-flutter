@@ -16,6 +16,7 @@ public final class MapboxMapController: NSObject, FlutterPlatformView {
     private let gesturesController: GesturesController?
     private let interactionsController: InteractionsController?
     private let puckLocationOverrideController: PuckLocationOverrideController
+    private let puckRenderPositionController: PuckRenderPositionController
     private let eventHandler: MapboxEventHandler
     private let binaryMessenger: SuffixBinaryMessenger
 
@@ -70,6 +71,9 @@ public final class MapboxMapController: NSObject, FlutterPlatformView {
 
         puckLocationOverrideController = PuckLocationOverrideController(withMapView: mapView)
         puckLocationOverrideController.setup(messenger: binaryMessenger)
+
+        puckRenderPositionController = PuckRenderPositionController(withMapView: mapView)
+        puckRenderPositionController.setup(messenger: binaryMessenger)
 
         gesturesController = GesturesController(withMapView: mapView)
         GesturesSettingsInterfaceSetup.setUp(binaryMessenger: binaryMessenger.messenger, api: gesturesController, messageChannelSuffix: binaryMessenger.suffix)
@@ -228,6 +232,7 @@ public final class MapboxMapController: NSObject, FlutterPlatformView {
         _AnimationManagerSetup.setUp(binaryMessenger: binaryMessenger.messenger, api: nil, messageChannelSuffix: binaryMessenger.suffix)
         _LocationComponentSettingsInterfaceSetup.setUp(binaryMessenger: binaryMessenger.messenger, api: nil, messageChannelSuffix: binaryMessenger.suffix)
         puckLocationOverrideController.tearDown()
+        puckRenderPositionController.tearDown()
         GesturesSettingsInterfaceSetup.setUp(binaryMessenger: binaryMessenger.messenger, api: nil, messageChannelSuffix: binaryMessenger.suffix)
         LogoSettingsInterfaceSetup.setUp(binaryMessenger: binaryMessenger.messenger, api: nil, messageChannelSuffix: binaryMessenger.suffix)
         AttributionSettingsInterfaceSetup.setUp(binaryMessenger: binaryMessenger.messenger, api: nil, messageChannelSuffix: binaryMessenger.suffix)
