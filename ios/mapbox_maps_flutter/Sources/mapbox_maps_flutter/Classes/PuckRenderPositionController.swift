@@ -1,5 +1,6 @@
 import CoreLocation
 import Flutter
+import QuartzCore
 @_spi(Experimental) import MapboxMaps
 
 /// Streams the location puck's *rendered* position to Dart.
@@ -70,10 +71,20 @@ final class PuckRenderPositionController: NSObject, FlutterStreamHandler {
 
     /// `onPuckRender` is delivered on the display link, i.e. already on the
     /// main thread, which is also where a `FlutterEventSink` has to be called.
+    /// Hopping defensively rather than asserting it: an event sink invoked off
+    /// the platform thread is undefined behaviour, and this is the cheaper side
+    /// of that bet.
     private func emit(_ data: PuckRenderingData) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.emit(data) }
+            return
+        }
         guard let sink else { return }
         let coordinate = data.location.coordinate
-        let now = Date().timeIntervalSince1970
+        // Monotonic: a wall clock can step backwards on an NTP correction, and
+        // a negative interval would suppress every emission until the clock
+        // caught up — i.e. the puck would silently stop reporting.
+        let now = CACurrentMediaTime()
 
         if let last = lastEmitted {
             guard now - lastEmittedAt >= Self.minInterval else { return }

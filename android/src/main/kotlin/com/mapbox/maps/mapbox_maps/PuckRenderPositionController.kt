@@ -2,6 +2,7 @@ package com.mapbox.maps.mapbox_maps
 
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import com.mapbox.geojson.Point
 import com.mapbox.maps.MapView
 import com.mapbox.maps.plugin.locationcomponent.OnIndicatorPositionChangedListener
@@ -56,6 +57,9 @@ class PuckRenderPositionController(
     sink = events
     lastEmitted = null
     lastEmittedAt = 0
+    // Remove first: a re-listen without an intervening cancel would otherwise
+    // register the same listener twice and double every callback.
+    mapView.location.removeOnIndicatorPositionChangedListener(listener)
     mapView.location.addOnIndicatorPositionChangedListener(listener)
   }
 
@@ -78,7 +82,10 @@ class PuckRenderPositionController(
 
   private fun emit(point: Point) {
     val currentSink = sink ?: return
-    val now = System.currentTimeMillis()
+    // Monotonic: a wall clock can step backwards on an NTP correction, and a
+    // negative interval would suppress every emission until the clock caught
+    // up — i.e. the puck would silently stop reporting.
+    val now = SystemClock.elapsedRealtime()
     val previous = lastEmitted
     if (previous != null) {
       if (now - lastEmittedAt < MIN_INTERVAL_MS) return
