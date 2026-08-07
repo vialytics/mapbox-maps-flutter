@@ -293,6 +293,25 @@ class MapboxMap extends ChangeNotifier {
   /// Restores the platform default location provider for the built-in puck.
   Future<void> disableLocationOverride() => _puckLocationOverride.disable();
 
+  late final PuckRenderPositionStream _puckRenderPosition =
+      PuckRenderPositionStream(
+          binaryMessenger: _mapboxMapsPlatform.binaryMessenger,
+          channelSuffix: _mapboxMapsPlatform.channelSuffix);
+
+  /// Emits the coordinate the location puck is currently *drawn* at.
+  ///
+  /// The puck is eased toward each new fix rather than snapped to it, so
+  /// between fixes it renders somewhere between the previous location and the
+  /// newest one. Anything drawn attached to the puck — a live track line, an
+  /// annotation, a camera anchor — should follow this stream rather than the
+  /// raw location it was given, or it drifts ahead of the puck by up to one
+  /// fix interval.
+  ///
+  /// The platform side only observes the puck while this stream has a
+  /// listener, and rate-limits emissions; a stationary puck emits nothing.
+  Stream<PuckRenderPosition> get onPuckRenderPosition =>
+      _puckRenderPosition.stream;
+
   @Deprecated('Use [MapboxMap.addInteraction] instead')
   OnMapTapListener? onMapTapListener;
   @Deprecated('Use [MapboxMap.addInteraction] instead')

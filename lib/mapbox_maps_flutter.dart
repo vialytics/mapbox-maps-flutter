@@ -66,6 +66,7 @@ part 'src/style/interactive_features/standard_place_labels.dart';
 part 'src/style/interactive_features/standard_poi.dart';
 part 'src/location_settings.dart';
 part 'src/location_override.dart';
+part 'src/puck_render.dart';
 part 'src/snapshotter/snapshotter.dart';
 part 'src/log_configuration.dart';
 part 'src/turf_adapters.dart';
