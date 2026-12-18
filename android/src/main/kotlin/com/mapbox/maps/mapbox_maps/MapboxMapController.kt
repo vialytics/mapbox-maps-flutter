@@ -104,6 +104,7 @@ class MapboxMapController(
   MethodChannel.MethodCallHandler {
 
   private var mapView: MapView? = null
+  private var restoreFrameRate: (() -> Unit)? = null
   private var mapboxMap: MapboxMap? = null
   private val ownsMapView: Boolean
 
@@ -345,6 +346,28 @@ class MapboxMapController(
       "platform#releaseMethodChannels" -> {
         dispose()
         result.success(null)
+      }
+      "mapView#setFrameRateLimit" -> {
+        val fps = call.arguments
+        val view = mapView
+        if (view == null) {
+          result.error("MAP_UNAVAILABLE", "Map view is not available", null)
+        } else if (fps == null) {
+          restoreFrameRate?.invoke()
+          restoreFrameRate = null
+          result.success(null)
+        } else if (fps is Int && fps > 0) {
+          if (restoreFrameRate == null) {
+            val previous = view.maximumFps
+            restoreFrameRate = {
+              if (previous == null) view.clearMaximumFps() else view.setMaximumFps(previous)
+            }
+          }
+          view.setMaximumFps(fps)
+          result.success(null)
+        } else {
+          result.error("INVALID_ARGUMENT", "fps must be a positive 32-bit integer", null)
+        }
       }
       "map#snapshot" -> {
         val mapView = mapView

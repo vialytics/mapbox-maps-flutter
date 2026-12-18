@@ -111,6 +111,10 @@ class _MapboxMapsPlatform {
     }
   }
 
+  Future<void> setFrameRateLimit(int? fps) {
+    return _channel.invokeMethod<void>('mapView#setFrameRateLimit', fps);
+  }
+
   Future<void> submitViewSizeHint(
       {required double width, required double height}) {
     return _channel
