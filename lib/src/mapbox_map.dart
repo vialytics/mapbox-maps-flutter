@@ -162,6 +162,17 @@ class MapboxMap extends ChangeNotifier {
 
   final _MapboxMapsPlatform _mapboxMapsPlatform;
 
+  /// Limits rendering for this map. Pass null to restore the platform
+  /// default or the previous iOS setting.
+  Future<void> setFrameRateLimit(int? fps) async {
+    if (fps != null && (fps < 1 || fps > 0x7fffffff)) {
+      throw ArgumentError.value(
+          fps, 'fps', 'Must be a positive 32-bit integer');
+    }
+    await _mapboxMapsPlatform.setFrameRateLimit(fps);
+  }
+
+
   /// The currently loaded Style]object.
   late final StyleManager style = StyleManager(
       binaryMessenger: _mapboxMapsPlatform.binaryMessenger,

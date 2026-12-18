@@ -9,6 +9,7 @@ struct SuffixBinaryMessenger {
 }
 
 public final class MapboxMapController: NSObject, FlutterPlatformView {
+    private var restoreFrameRate: (() -> Void)?
     private let mapView: MapView
     private let mapboxMap: MapboxMap
     private let channel: FlutterMethodChannel
@@ -147,6 +148,36 @@ public final class MapboxMapController: NSObject, FlutterPlatformView {
             result(nil)
         case "platform#releaseMethodChannels":
             releaseMethodChannels()
+            result(nil)
+        case "mapView#setFrameRateLimit":
+            if methodCall.arguments == nil || methodCall.arguments is NSNull {
+                restoreFrameRate?()
+                restoreFrameRate = nil
+                result(nil)
+                return
+            }
+            guard let fps = methodCall.arguments as? NSNumber,
+                  CFGetTypeID(fps) != CFBooleanGetTypeID(),
+                  fps.doubleValue == fps.doubleValue.rounded(),
+                  fps.doubleValue >= 1, fps.doubleValue <= Double(Int32.max) else {
+                result(FlutterError(code: "INVALID_ARGUMENT", message: "fps must be a positive 32-bit integer", details: nil))
+                return
+            }
+            let view = mapView
+            if #available(iOS 15.0, *) {
+                if restoreFrameRate == nil {
+                    let previous = view.preferredFrameRateRange
+                    restoreFrameRate = { view.preferredFrameRateRange = previous }
+                }
+                let rate = Float(fps.intValue)
+                view.preferredFrameRateRange = CAFrameRateRange(minimum: rate, maximum: rate, preferred: rate)
+            } else {
+                if restoreFrameRate == nil {
+                    let previous = view.preferredFramesPerSecond
+                    restoreFrameRate = { view.preferredFramesPerSecond = previous }
+                }
+                view.preferredFramesPerSecond = fps.intValue
+            }
             result(nil)
         case "map#snapshot":
             do {
